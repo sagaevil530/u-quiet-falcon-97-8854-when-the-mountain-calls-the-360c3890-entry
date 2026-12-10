@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Mountain Calls — an ASCII roguelike</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0b0e13; color: #d7dce6;
+    font-family: "DejaVu Sans Mono", "Courier New", monospace; }
+  body { min-height: 100vh; }
+  header { display: flex; align-items: baseline; gap: 18px; padding: 4px 16px 2px; }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: 2px; color: #fde047; }
+  header .sub { color: #8b93a7; font-size: 12px; }
+  header #regionNow { margin-left: auto; color: #a78bfa; font-size: 12px; }
+  #layout { display: flex; gap: 14px; padding: 4px 16px; align-items: flex-start; }
+  #mapwrap { position: relative; flex: 0 0 auto; }
+  #map { margin: 0; font-size: 14px; line-height: 15px; letter-spacing: 0;
+    background: #0d1117; border: 1px solid #232a38; padding: 5px 9px;
+    white-space: pre; overflow: hidden; }
+  #banner { display: none; position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+    background: #7c2d12; color: #fed7aa; font-weight: 700; font-size: 13px;
+    padding: 4px 12px; border: 1px solid #f97316; white-space: nowrap; }
+  #choice { display: none; margin-top: 6px; border: 1px solid #f59e0b; background: #1a1405;
+    color: #fde68a; padding: 6px 10px; font-size: 12px; line-height: 1.45; max-width: 700px; }
+  #choice .choice-opt { margin-left: 12px; }
+  #hud { flex: 0 0 392px; font-size: 12px; line-height: 1.4; }
+  #hud section { border: 1px solid #232a38; background: #0d1117; padding: 5px 9px; margin-bottom: 4px; }
+  #hud h2 { margin: 0 0 2px; font-size: 11px; letter-spacing: 2px; color: #8b93a7; }
+  #hud .clue { color: #fde68a; }
+  #hud .dim { color: #8b93a7; }
+  #hud .warn { color: #f87171; }
+  #hud .ok { color: #4ade80; }
+  #hud .bad { color: #ef4444; }
+  #hud .legend { color: #aab2c5; font-size: 12px; }
+  .hpbar { display: inline-block; width: 120px; height: 9px; background: #232a38; vertical-align: middle; margin-left: 6px; }
+  .hpbar span { display: block; height: 100%; background: #4ade80; }
+  footer { padding: 2px 16px 4px; font-size: 12px; }
+  #log { color: #aab2c5; line-height: 1.35; }
+  #log div:first-child { color: #fde68a; }
+  .controls { color: #8b93a7; margin-top: 2px; }
+  .credits { color: #5b6472; margin-top: 2px; font-size: 11px; }
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(5, 7, 10, 0.92);
+    align-items: center; justify-content: center; z-index: 10; }
+  #overlay .panel { max-width: 620px; padding: 28px 34px; border: 1px solid #3a4356;
+    background: #0d1117; text-align: center; }
+  #overlay h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: 3px; color: #fde047; line-height: 1.15; }
+  #overlay h1.lose { color: #ef4444; }
+  #overlay h1.win { color: #4ade80; }
+  #overlay .tagline { color: #a78bfa; font-size: 14px; }
+  #overlay p { font-size: 14px; line-height: 1.55; }
+  #overlay .outcome { color: #fde68a; font-size: 15px; }
+  #overlay label { display: block; margin: 14px 0 8px; font-size: 13px; color: #8b93a7; }
+  #overlay input { background: #0b0e13; color: #fde047; border: 1px solid #3a4356;
+    font: inherit; font-size: 15px; padding: 6px 10px; width: 240px; text-align: center; }
+  #overlay button { background: #fde047; color: #111; border: 0; font: inherit; font-weight: 700;
+    font-size: 15px; padding: 8px 22px; cursor: pointer; }
+  #overlay table.summary { margin: 10px auto; border-collapse: collapse; font-size: 14px; text-align: left; }
+  #overlay table.summary td { padding: 3px 12px; border-bottom: 1px solid #232a38; }
+  #overlay table.summary td:first-child { color: #8b93a7; }
+  #overlay .credits { margin-top: 14px; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>WHEN THE MOUNTAIN CALLS</h1>
+  <span class="sub">an original ASCII roguelike — nine regions, one quest, one @</span>
+  <span id="regionNow">Region 1 / 9</span>
+</header>
+<div id="layout">
+  <div id="mapwrap">
+    <pre id="map" aria-label="The mountain pass, drawn in ASCII"></pre>
+    <div id="banner"></div>
+    <div id="choice"></div>
+  </div>
+  <aside id="hud" aria-label="Adventurer's panel"></aside>
+</div>
+<footer>
+  <div id="log" aria-live="polite"></div>
+  <div class="controls">Arrows / WASD move &nbsp;·&nbsp; Q Z C diagonals &nbsp;·&nbsp; . wait &nbsp;·&nbsp; E eat a ration &nbsp;·&nbsp; A / W / T answer the wolf &nbsp;·&nbsp; R climb again</div>
+  <div class="credits">WHEN THE MOUNTAIN CALLS — an original ASCII roguelike. No borrowed art, no borrowed code; every glyph drawn in code. Built for make.fun.</div>
+</footer>
+<div id="overlay"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
